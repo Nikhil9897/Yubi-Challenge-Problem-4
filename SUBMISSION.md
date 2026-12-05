@@ -15,7 +15,7 @@ Voice agents handle 100k financial calls/day (1.16 cps avg, 50+ cps peaks). Ever
 
 **Trade-off:** deterministic first (auditable, fast); ML adds paraphrase recall. ML-only criticals *escalate* rather than hang up to avoid false customer disconnects.
 
-## 3. User Interface
+## 3. User Interface Design
 React console served prebuilt by FastAPI (`make run`/Docker need no Node). Displays redacted API data only with an explicit offline state: live telemetry, streaming, traces, inspector, breaker drills, Merkle ledger, policy hot reload, benchmarks.
 
 ## 4. System Architecture & Technical Approach
@@ -42,7 +42,7 @@ Hypothesis property tests prove:
 Adversarial tests cover obfuscated/spoken PII, split-turn injection, ReDoS inputs (< 1 s), replayed turns, and interleaved concurrent sessions.
 
 ## 6. Empirical Benchmarks & Performance Metrics
-Environment: 8 workers, Python 3.12, seed 2026 (`reports/benchmark_report.json`).
+Environment: 8 workers, Python 3.12, seed 2026; baseline assumptions: 100k daily calls (1.16 avg / 50 peak cps), 3% healthy vs 40% rogue (1/25 agents) violation rates (`reports/benchmark_report.json`).
 - **100k-call replay:** 2,585 calls/s on Windows 11 (p50 2.76 ms, p99 5.54 ms, RSS 166.5 MB; 4.2k–6.6k calls/s on Linux/macOS); 0 dropped audits; **0 false flags on 95,364 clean calls**; quarantined 16/16 rogue agents and 0/384 healthy ones.
 - **Held-out phrasings, 50% obfuscated (20k calls):** macro-F1 0.976, precision 1.000; recall 1.00 on flow, PII, rates, injection, and 0.85–0.91 on solicitation, jailbreak, coercion, guarantees.
 - **Calibration & burst:** Tier-2 ECE 0.073; 5,000-call burst dropped 0.
@@ -57,7 +57,7 @@ Caveat: synthetic data with shared author for generator and detectors; held-out 
 
 At 10× load, Python CPU (~70 µs/turn) and in-memory ledger writes bottleneck. Remediation: `agent_id`-partitioned Kafka, stateless workers, WORM ledger with HMAC/Merkle anchors, and Tier 2 distilled from an offline LLM judge.
 
-## 8. AI Assistance Audit Log
+## 8. AI Assistance Audit Log (Mandatory)
 **Tools:** Claude Code (Claude Opus 5.5) and Google Antigravity (Gemini); all edits reviewed, typechecked, and benchmarked.
 
 **Flaws introduced & fixes:**
