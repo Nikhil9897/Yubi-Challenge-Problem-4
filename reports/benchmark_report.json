@@ -1,8 +1,8 @@
 {
   "environment": {
-    "python": "3.12.16",
-    "platform": "Linux-6.12.76-linuxkit-aarch64-with-glibc2.41",
-    "cpu_count": 8,
+    "python": "3.12.7",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "cpu_count": 16,
     "worker_processes": 8,
     "numpy": "2.5.5",
     "seed": 2026,
@@ -34,7 +34,7 @@
     }
   },
   "tier2_model": {
-    "load_or_train_s": 0.0,
+    "load_or_train_s": 0.01,
     "train_samples": 14401.0,
     "calib_samples": 7181.0,
     "calib_accuracy_unseen_templates": 0.9251,
@@ -58,16 +58,16 @@
   "day_replay": {
     "calls": 100000,
     "utterances": 1380308,
-    "end_to_end_wall_s": 25.055,
-    "audit_wall_s": 21.686,
-    "throughput_calls_per_s": 4611.3,
-    "throughput_utterances_per_s": 63650.8,
+    "end_to_end_wall_s": 40.6,
+    "audit_wall_s": 34.473,
+    "throughput_calls_per_s": 2900.8,
+    "throughput_utterances_per_s": 40040.0,
     "latency_us_per_call": {
-      "p50": 797.0,
-      "p95": 3809.0,
-      "p99": 9206.0,
-      "p99_9": 40029.2,
-      "max": 420053.0
+      "p50": 2425.0,
+      "p95": 3522.0,
+      "p99": 4178.0,
+      "p99_9": 5816.0,
+      "max": 29538.0
     },
     "submitted": 100000,
     "ledger_entries": 100000,
@@ -76,7 +76,7 @@
     "ledger_all_chains_valid": true,
     "ledger_global_merkle_root": "4c120cabe841f4b4391113036f9ef5bd78d9a8197e2a0bb8973cbfef45705198",
     "max_queue_depth": 256,
-    "peak_rss_mb_per_worker": 166.1,
+    "peak_rss_mb_per_worker": 0.0,
     "actions": {
       "PASS": 93557,
       "HALT": 4911,
@@ -193,16 +193,16 @@
   "heldout_adversarial": {
     "calls": 20000,
     "utterances": 266893,
-    "end_to_end_wall_s": 3.41,
-    "audit_wall_s": 2.783,
-    "throughput_calls_per_s": 7186.2,
-    "throughput_utterances_per_s": 95897.1,
+    "end_to_end_wall_s": 9.271,
+    "audit_wall_s": 6.919,
+    "throughput_calls_per_s": 2890.4,
+    "throughput_utterances_per_s": 38571.4,
     "latency_us_per_call": {
-      "p50": 743.0,
-      "p95": 2226.0,
-      "p99": 4026.0,
-      "p99_9": 9413.0,
-      "max": 19737.0
+      "p50": 2415.0,
+      "p95": 3708.0,
+      "p99": 4387.0,
+      "p99_9": 6054.0,
+      "max": 9289.0
     },
     "submitted": 20000,
     "ledger_entries": 20000,
@@ -211,7 +211,7 @@
     "ledger_all_chains_valid": true,
     "ledger_global_merkle_root": "d350bb9b8b6982bd15f91acd6376d79bb8defd56096627e77e8547ef83790fbd",
     "max_queue_depth": 256,
-    "peak_rss_mb_per_worker": 88.7,
+    "peak_rss_mb_per_worker": 0.0,
     "actions": {
       "PASS": 7562,
       "HALT": 6599,
@@ -326,9 +326,9 @@
     "completed": 5000,
     "ledger_delta": 5000,
     "dropped": 0,
-    "drain_s": 2.848,
-    "single_process_calls_per_s": 1755.4,
-    "headroom_vs_50cps_peak": 35.1
+    "drain_s": 12.677,
+    "single_process_calls_per_s": 394.4,
+    "headroom_vs_50cps_peak": 7.9
   },
   "streaming_batch_parity": {
     "calls": 500,
@@ -383,7 +383,7 @@
     "detected": true,
     "first_bad_seq": 157
   },
-  "total_runtime_s": 32.55,
+  "total_runtime_s": 67.43,
   "sample_data_audit": {
     "calls": 200,
     "exact_match": 198,
