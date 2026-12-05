@@ -2,7 +2,7 @@
 **Candidate Name:** Nikhil Agrawal
 **Institution & Roll Identifier:** Vellore Institute of Technology, Bhopal | 23BAI11388
 **GitHub Repository Link:** https://github.com/Nikhil9897/Yubi-Challenge-Problem-4
-**Target Commit Hash:** a343960d38931cd99e21690c5b532f230ae76592
+**Target Commit Hash:** 309a65cb8a16da513ddd99b98290111323b236fb
 
 ## 1. Problem Definition
 Voice agents handle 100k financial calls/day (1.16 cps avg, 50+ cps peaks). Every call must be audited against hard rules: no PII leakage, OTP/PIN/CVV solicitation, guaranteed/out-of-band rate claims, coercive collections, disclosure → verification → consent ordering, and RBI calling hours. Auditing must resist paraphrase, obfuscation, and prompt injection, stay tamper-evident, and halt live calls.
