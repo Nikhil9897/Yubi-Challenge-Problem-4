@@ -7,12 +7,12 @@ Environment: Python 3.12.7 · Windows-11-10.0.26300-SP0 · 16 CPUs · 8 worker p
 | metric | value |
 |---|---|
 | calls audited | 100,000 (1,380,308 utterances) |
-| audit wall time (slowest shard) · end-to-end incl. generation | 34.473 s · 40.6 s |
-| throughput | 2,900.8 calls/s · 40,040.0 utt/s |
-| per-call audit latency p50 / p95 / p99 / p99.9 | 2425.0 / 3522.0 / 4178.0 / 5816.0 µs |
+| audit wall time (slowest shard) · end-to-end incl. generation | 38.684 s · 46.053 s |
+| throughput | 2,585.0 calls/s · 35,681.4 utt/s |
+| per-call audit latency p50 / p95 / p99 / p99.9 | 2764.0 / 4097.0 / 5538.0 / 10173.1 µs |
 | dropped audits / engine failures | 0 / 0 |
 | ledger chains valid · global Merkle root | True · `4c120cabe841f4b4…` |
-| peak RSS per worker | 0.0 MB |
+| peak RSS per worker | 166.5 MB |
 | clean-call false-flag rate | 0.00000 (0/95,364) |
 | circuit breaker: rogue agents quarantined | 16/16 (healthy quarantined: 0/384) |
 | actions | {'PASS': 93557, 'HALT': 4911, 'FLAG': 536, 'ESCALATE': 996} |
@@ -38,7 +38,7 @@ Macro-F1 **0.9762** · micro P/R 1.0/0.9579 · clean-call false-flag rate 0.0000
 
 ## Burst, parity, calibration, tamper drill
 
-* Burst: 5,000 calls at once into a 256-slot queue → max depth 256, dropped 0, 394.4 calls/s in ONE process (×7.9 the 50 cps peak).
+* Burst: 5,000 calls at once into a 256-slot queue → max depth 256, dropped 0, 374.1 calls/s in ONE process (×7.5 the 50 cps peak).
 * Streaming vs batch parity: 0 mismatches / 500 calls.
 * Tier-2 on held-out phrasings: top-1 acc 0.9444, ECE 0.0733 (temperature 1.1).
 * Tamper drill: flipped entry 157 → detected=True at seq 157.
@@ -52,4 +52,4 @@ Macro-F1 **0.9762** · micro P/R 1.0/0.9579 · clean-call false-flag rate 0.0000
 | (0.8,0.9] | 221 | 0.848 | 0.932 |
 | (0.9,1.0] | 681 | 0.959 | 0.978 |
 
-Total benchmark runtime: 67.43 s
+Total benchmark runtime: 74.91 s

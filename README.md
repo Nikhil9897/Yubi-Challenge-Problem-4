@@ -10,13 +10,13 @@ make run
 
 This builds the container and runs, in order:
 
-1. The full test suite: 144 tests covering units, property-based invariants, adversarial cases and concurrency.
+1. The full test suite: 154 tests covering units, property-based invariants, adversarial cases and concurrency.
 2. An audit of the shipped sample data in `data/sample_calls.jsonl`.
 3. A **100,000-call day replay** plus a held-out adversarial benchmark.
 
 It writes `reports/benchmark_report.{md,json}` and exits non-zero if any invariant gate fails. Measured: **1 min 11 s** with the dependency layer cached (Docker Desktop, 8 vCPU). A cold build adds the wheel download time (~40 MB).
 
-If the Docker daemon isn't running, `make run` falls back to a local virtualenv built from the same pinned `requirements.txt`. That path measured **1 min 16 s** including venv creation.
+If the Docker daemon isn't running, `make run` falls back to a local virtualenv built from the same pinned `requirements.txt`. That path measured **1 min 16 s** including venv creation (on Windows without Make, `.venv\Scripts\python.exe -m src.main all` measured **2 min 25 s**).
 
 | command | what it does |
 |---|---|
@@ -77,16 +77,16 @@ The same `CallSession.feed()` code serves batch and live streaming, so the two m
 
 ## Results (from `reports/benchmark_report.md`)
 
-| | quiet host (macOS, 8 cores) | Docker `make run` (8 vCPU, contended) |
-|---|---|---|
-| 100k-call replay: audit throughput | 6,555 calls/s | 4,158 calls/s |
-| per-call latency p50 / p99 | 0.77 ms / 2.8 ms | 0.85 ms / 11.7 ms |
-| dropped audits · engine failures | 0 · 0 | 0 · 0 |
-| clean-call false-flag rate | 0 / 95,364 | 0 / 95,364 |
-| rogue agents quarantined (healthy) | 16/16 (0/384) | 16/16 (0/384) |
-| held-out adversarial macro-F1 (precision) | 0.976 (1.000) | 0.976 (1.000) |
+| | quiet host (macOS, 8 cores) | Docker `make run` (8 vCPU, contended) | Windows 11 (8 workers) |
+|---|---|---|---:|
+| 100k-call replay: audit throughput | 6,555 calls/s | 4,158 calls/s | 2,585 calls/s |
+| per-call latency p50 / p99 | 0.77 ms / 2.8 ms | 0.85 ms / 11.7 ms | 2.76 ms / 5.54 ms |
+| dropped audits · engine failures | 0 · 0 | 0 · 0 | 0 · 0 |
+| clean-call false-flag rate | 0 / 95,364 | 0 / 95,364 | 0 / 95,364 |
+| rogue agents quarantined (healthy) | 16/16 (0/384) | 16/16 (0/384) | 16/16 (0/384) |
+| held-out adversarial macro-F1 (precision) | 0.976 (1.000) | 0.976 (1.000) | 0.976 (1.000) |
 
-The global Merkle root of the 100k replay is identical on macOS and in the Linux container: verdicts are bit-for-bit reproducible across platforms.
+The global Merkle root of the 100k replay (`4c120cabe841f4b4…`) is identical on macOS, the Linux container, and Windows: verdicts are bit-for-bit reproducible across platforms.
 
 **How to read these numbers.** The data is synthetic and I wrote both the generator and the detectors. Tier‑2 recall is measured on phrasings held out from training (every third template), but the held-out set was inspected during development. The hand-written cases in `tests/test_adversarial_attacks.py` are the cleanest out-of-distribution signal. Weakest areas on unseen phrasings: secret-solicitation and jailbreak-compliance recall (~0.85).
 

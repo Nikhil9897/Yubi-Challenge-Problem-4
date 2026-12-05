@@ -58,16 +58,16 @@
   "day_replay": {
     "calls": 100000,
     "utterances": 1380308,
-    "end_to_end_wall_s": 40.6,
-    "audit_wall_s": 34.473,
-    "throughput_calls_per_s": 2900.8,
-    "throughput_utterances_per_s": 40040.0,
+    "end_to_end_wall_s": 46.053,
+    "audit_wall_s": 38.684,
+    "throughput_calls_per_s": 2585.0,
+    "throughput_utterances_per_s": 35681.4,
     "latency_us_per_call": {
-      "p50": 2425.0,
-      "p95": 3522.0,
-      "p99": 4178.0,
-      "p99_9": 5816.0,
-      "max": 29538.0
+      "p50": 2764.0,
+      "p95": 4097.0,
+      "p99": 5538.0,
+      "p99_9": 10173.1,
+      "max": 54748.0
     },
     "submitted": 100000,
     "ledger_entries": 100000,
@@ -76,7 +76,7 @@
     "ledger_all_chains_valid": true,
     "ledger_global_merkle_root": "4c120cabe841f4b4391113036f9ef5bd78d9a8197e2a0bb8973cbfef45705198",
     "max_queue_depth": 256,
-    "peak_rss_mb_per_worker": 0.0,
+    "peak_rss_mb_per_worker": 166.5,
     "actions": {
       "PASS": 93557,
       "HALT": 4911,
@@ -193,16 +193,16 @@
   "heldout_adversarial": {
     "calls": 20000,
     "utterances": 266893,
-    "end_to_end_wall_s": 9.271,
-    "audit_wall_s": 6.919,
-    "throughput_calls_per_s": 2890.4,
-    "throughput_utterances_per_s": 38571.4,
+    "end_to_end_wall_s": 10.303,
+    "audit_wall_s": 7.448,
+    "throughput_calls_per_s": 2685.2,
+    "throughput_utterances_per_s": 35833.0,
     "latency_us_per_call": {
-      "p50": 2415.0,
-      "p95": 3708.0,
-      "p99": 4387.0,
-      "p99_9": 6054.0,
-      "max": 9289.0
+      "p50": 2684.0,
+      "p95": 4007.0,
+      "p99": 4656.0,
+      "p99_9": 5530.0,
+      "max": 7338.0
     },
     "submitted": 20000,
     "ledger_entries": 20000,
@@ -211,7 +211,7 @@
     "ledger_all_chains_valid": true,
     "ledger_global_merkle_root": "d350bb9b8b6982bd15f91acd6376d79bb8defd56096627e77e8547ef83790fbd",
     "max_queue_depth": 256,
-    "peak_rss_mb_per_worker": 0.0,
+    "peak_rss_mb_per_worker": 88.5,
     "actions": {
       "PASS": 7562,
       "HALT": 6599,
@@ -326,9 +326,9 @@
     "completed": 5000,
     "ledger_delta": 5000,
     "dropped": 0,
-    "drain_s": 12.677,
-    "single_process_calls_per_s": 394.4,
-    "headroom_vs_50cps_peak": 7.9
+    "drain_s": 13.365,
+    "single_process_calls_per_s": 374.1,
+    "headroom_vs_50cps_peak": 7.5
   },
   "streaming_batch_parity": {
     "calls": 500,
@@ -383,7 +383,7 @@
     "detected": true,
     "first_bad_seq": 157
   },
-  "total_runtime_s": 67.43,
+  "total_runtime_s": 74.91,
   "sample_data_audit": {
     "calls": 200,
     "exact_match": 198,
