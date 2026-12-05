@@ -1,7 +1,7 @@
-import { useLayoutEffect, useRef, useState, type ReactElement } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactElement } from "react";
 import type { Conn } from "../../api/client";
 import type { Overview } from "../../api/types";
-import { fmtClock } from "../../lib/format";
+import { fmtClock, fmtInt } from "../../lib/format";
 import { go, NAV, ROUTES, type Route } from "../../lib/routes";
 import {
   BrandMark,
@@ -10,6 +10,7 @@ import {
   IconChain,
   IconChevronLeft,
   IconFile,
+  IconFingerprint,
   IconGrid,
   IconRows,
   IconScan,
@@ -50,9 +51,11 @@ export function Sidebar({
   const ledgerBroken = data ? !data.ledger_summary.ok : false;
   const offline = conn === "offline";
   const navRef = useRef<HTMLElement>(null);
+  const popRef = useRef<HTMLDivElement>(null);
   const [mark, setMark] = useState<{ y: number; h: number; ready: boolean } | null>(null);
+  const [hashOpen, setHashOpen] = useState(false);
 
-  // One highlight slides between items instead of each item drawing its own.
+  // Subtle active indicator slides cleanly between nav items.
   useLayoutEffect(() => {
     const nav = navRef.current;
     if (!nav) return;
@@ -67,6 +70,22 @@ export function Sidebar({
     return () => ro.disconnect();
   }, [route, rail]);
 
+  useEffect(() => {
+    if (!hashOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (!popRef.current?.contains(e.target as Node)) setHashOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setHashOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [hashOpen]);
+
   const connTip = offline
     ? `API unreachable. Retrying every 2 s.${updatedAt ? ` Last data ${fmtClock(updatedAt)}.` : ""}`
     : conn === "polling"
@@ -79,11 +98,11 @@ export function Sidebar({
         <div className="brand-row">
           <a className="brand" href="#/" aria-label="Voice Guard website" title={rail ? "Voice Guard website" : undefined}>
             <span className="brand-mark">
-              <BrandMark />
+              <BrandMark size={18} />
             </span>
             <span className="brand-text">
               <span className="brand-name">Voice Guard</span>
-              <span className="brand-sub">Yubi · agent safety</span>
+              <span className="brand-sub">Yubi · Guardrail</span>
             </span>
           </a>
         </div>
@@ -106,7 +125,7 @@ export function Sidebar({
                       {open}
                     </span>
                   ) : it.id === "ledger" && ledgerBroken && !offline ? (
-                    <span className="nav-badge warn">broken</span>
+                    <span className="nav-badge warn">!</span>
                   ) : null;
                 return (
                   <button
@@ -120,7 +139,7 @@ export function Sidebar({
                     onClick={() => go(it.id)}
                   >
                     <span className="nav-ico" aria-hidden="true">
-                      {Icon && <Icon size={16} />}
+                      {Icon && <Icon size={15} />}
                       {badge && rail && <span className="nav-dot" />}
                     </span>
                     <span className="nav-label trunc">{it.label}</span>
@@ -136,35 +155,65 @@ export function Sidebar({
           ))}
         </nav>
 
-        <div className={`side-foot ${offline ? "is-offline" : ""}`}>
-          <div>
-            <div className="micro side-k">Stream</div>
-            <div className="val">
-              <Tooltip align="start" content={connTip}>
-                <span className={`conn ${conn}`} tabIndex={0} role="status" aria-live="polite">
-                  <span className="conn-dot" aria-hidden="true" />
-                  <span className="conn-t">{CONN_LABEL[conn]}</span>
-                </span>
-              </Tooltip>
-            </div>
+        <div className={`side-foot ${offline ? "is-offline" : ""}`} ref={popRef}>
+          <div className="side-status">
+            <Tooltip align="start" content={connTip}>
+              <span className={`conn ${conn}`} tabIndex={0} role="status" aria-live="polite">
+                <span className="conn-dot" aria-hidden="true" />
+                <span className="conn-t">{CONN_LABEL[conn]}</span>
+              </span>
+            </Tooltip>
+            <button
+              type="button"
+              className={`hash-trigger ${hashOpen ? "is-open" : ""}`}
+              aria-expanded={hashOpen}
+              aria-haspopup="dialog"
+              aria-label="Hash and policy details"
+              title="Hash & policy details"
+              onClick={() => setHashOpen((o) => !o)}
+            >
+              <IconFingerprint size={14} />
+              <span className="hash-trigger-t">Hashes</span>
+            </button>
           </div>
-          <div className="side-more">
-            <div className="micro side-k">Policy</div>
-            <div className="val trunc" title={data?.metrics.policy}>
-              {data?.metrics.policy ?? "—"}
-            </div>
-          </div>
-          <div className="side-more">
-            <div className="micro side-k">Ledger head</div>
-            <div className="val">
-              <HashText value={data?.metrics.ledger_head} chars={14} label="ledger head hash" align="start" />
-            </div>
-          </div>
-        </div>
 
-        <button type="button" className="rail-toggle" onClick={onToggleRail} aria-pressed={rail} aria-label={rail ? "Expand sidebar" : "Collapse sidebar"} title={rail ? "Expand sidebar" : "Collapse sidebar"}>
-          <IconChevronLeft size={14} />
-        </button>
+          {hashOpen && (
+            <div className="rail-popover" role="dialog" aria-label="Ledger and policy hashes">
+              <div className="rail-pop-h">
+                <span className="micro">Integrity & policy</span>
+                <span className={`mono t-11 ${ledgerBroken ? "ink-err" : "ink-2"}`}>{data ? (ledgerBroken ? "broken" : "verified") : "—"}</span>
+              </div>
+              <dl className="rail-pop-kv">
+                <dt className="micro">Policy</dt>
+                <dd className="mono t-12 trunc" title={data?.metrics.policy}>
+                  {data?.metrics.policy ?? "—"}
+                </dd>
+                <dt className="micro">Ledger head</dt>
+                <dd>
+                  <HashText value={data?.metrics.ledger_head} chars={14} label="ledger head hash" align="start" />
+                </dd>
+                <dt className="micro">Merkle root</dt>
+                <dd>
+                  <HashText value={data?.ledger_summary.merkle_root} chars={14} label="Merkle root" align="start" />
+                </dd>
+                <dt className="micro">Entries</dt>
+                <dd className="mono t-12">{data ? fmtInt(data.ledger_summary.length) : "—"}</dd>
+              </dl>
+            </div>
+          )}
+
+          <button
+            type="button"
+            className="rail-toggle"
+            onClick={onToggleRail}
+            aria-pressed={rail}
+            aria-label={rail ? "Expand sidebar" : "Collapse sidebar"}
+            title={rail ? "Expand sidebar" : "Collapse sidebar"}
+          >
+            <IconChevronLeft size={14} />
+            <span className="rail-toggle-t">Collapse</span>
+          </button>
+        </div>
       </aside>
     </div>
   );

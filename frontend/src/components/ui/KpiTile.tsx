@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { Sparkline } from "../charts/Sparkline";
+import { AnimatedNumber } from "./AnimatedNumber";
 import { Skeleton } from "./States";
 
 export function KpiRow({ cols, children, label }: { cols: number; children: ReactNode; label?: string }) {
@@ -13,6 +14,9 @@ export function KpiRow({ cols, children, label }: { cols: number; children: Reac
 export interface KpiTileProps {
   label: string;
   value: ReactNode;
+  /** Numeric value + formatter to animate live number transitions smoothly. */
+  num?: number;
+  format?: (n: number) => string;
   unit?: ReactNode;
   sub?: ReactNode;
   delta?: ReactNode;
@@ -26,19 +30,19 @@ export interface KpiTileProps {
   spark?: { values: number[]; color: string };
 }
 
-export function KpiTile({ label, value, unit, sub, delta, kind = "number", loading, stale, title, spark }: KpiTileProps) {
+export function KpiTile({ label, value, num, format, unit, sub, delta, kind = "number", loading, stale, title, spark }: KpiTileProps) {
   return (
     <div className={`kpi ${stale ? "is-stale" : ""} ${spark ? "has-spark" : ""}`} title={title}>
       <div className="micro">{label}</div>
       {loading ? (
-        <>
-          <Skeleton w="60%" h={26} />
-          <Skeleton w="80%" h={12} />
-        </>
+        <div className="kpi-shimmer">
+          <Skeleton w="48%" h={22} />
+          <Skeleton w="68%" h={11} />
+        </div>
       ) : (
         <>
           <div className={`kpi-value ${kind === "number" ? "" : kind}`}>
-            <span className="trunc">{value}</span>
+            <span className="trunc">{num !== undefined && format ? <AnimatedNumber value={num} format={format} /> : value}</span>
             {unit && <span className="unit">{unit}</span>}
             {delta && <span className="kpi-delta">{delta}</span>}
           </div>

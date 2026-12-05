@@ -9,18 +9,20 @@ export function Skeleton({ w = "100%", h = 12, style }: { w?: number | string; h
   return <span className="skeleton" aria-hidden="true" style={{ width: w, height: h, ...style }} />;
 }
 
-/** Placeholder rows for a list or table while the first response is pending. */
-export function SkeletonRows({ rows = 6, label = "Loading" }: { rows?: number; label?: string }) {
+/** Short shimmer lines shown briefly while the first API response arrives. */
+export function SkeletonRows({ rows = 2, label = "Loading" }: { rows?: number; label?: string }) {
+  const count = Math.min(3, Math.max(1, rows));
+  const widths = ["46%", "68%", "34%"];
   return (
     <div className="skeleton-stack" role="status" aria-label={label}>
-      {Array.from({ length: rows }, (_, i) => (
-        <Skeleton key={i} w={`${92 - ((i * 17) % 30)}%`} h={14} />
+      {Array.from({ length: count }, (_, i) => (
+        <Skeleton key={i} w={widths[i % widths.length]} h={12} />
       ))}
     </div>
   );
 }
 
-export function EmptyState({ title, children, center }: { title: string; children?: ReactNode; center?: boolean }) {
+export function EmptyState({ title, children, center, action }: { title: string; children?: ReactNode; center?: boolean; action?: ReactNode }) {
   return (
     <div className={`state-box ${center ? "center" : ""}`}>
       <span className="state-icon">
@@ -28,6 +30,7 @@ export function EmptyState({ title, children, center }: { title: string; childre
       </span>
       <span className="title">{title}</span>
       {children && <span className="hint">{children}</span>}
+      {action && <div className="mt-2">{action}</div>}
     </div>
   );
 }

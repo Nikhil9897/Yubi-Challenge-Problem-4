@@ -7,7 +7,7 @@ import { Topbar } from "./components/shell/Topbar";
 import { PageHeader, ToastViewport } from "./components/ui";
 import { fmtClock, fmtInt } from "./lib/format";
 import { isTypingTarget } from "./lib/hooks";
-import { go, hashFor, readRoute, ROUTES, type Route } from "./lib/routes";
+import { groupOf, go, hashFor, readRoute, ROUTES, type Route } from "./lib/routes";
 import { signIn, signOut, useSession } from "./lib/session";
 import { Landing } from "./landing/Landing";
 import { prefersReducedMotion } from "./landing/motion";
@@ -154,7 +154,7 @@ export function App() {
     const next: Route = route === "login" ? "overview" : route;
     return (
       <>
-        <SignIn onSignIn={(name) => navigate(next, () => signIn(name))} onBack={() => navigate("home")} />
+        <SignIn onSignIn={(name, avatar) => navigate(next, () => signIn(name, avatar))} onBack={() => navigate("home")} />
         <ToastViewport />
       </>
     );
@@ -169,7 +169,7 @@ export function App() {
       <main className="main" id="main">
         {session && <Topbar route={route} session={session} onWebsite={() => navigate("home")} onLogout={() => navigate("home", signOut)} />}
         <div key={route} className={`page ${stale ? "is-stale" : ""}`}>
-          <PageHeader title={cur.title} description={cur.description} actions={meta} />
+          <PageHeader eyebrow={groupOf(route)} title={cur.title} soft={cur.soft} description={cur.description} actions={meta} />
           {route === "overview" && <Overview data={data} stale={stale} updatedAt={updatedAt} openCall={openCall} />}
           {route === "calls" && <Calls openCall={openCall} />}
           {route === "agents" && <Agents />}

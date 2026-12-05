@@ -12,7 +12,6 @@ const hashQuery = () => new URLSearchParams(window.location.hash.split("?")[1] ?
 
 export function Calls({ openCall }: { openCall: (id: string) => void }) {
   const [action, setAction] = useState<ActionName | "">("");
-  // The top bar's search opens this page as #/calls?q=…
   const [search, setSearch] = useState(hashQuery);
   useEffect(() => {
     const on = () => setSearch(hashQuery());
@@ -25,35 +24,38 @@ export function Calls({ openCall }: { openCall: (id: string) => void }) {
 
   return (
     <>
-      <div className="toolbar">
-        <VerdictFilter value={action} onChange={setAction} />
-        <span className="grow" />
-        <SearchInput value={search} onChange={setSearch} placeholder="Call, agent or category" label="Search calls" width={260} />
-        <Toggle checked={live} onChange={setLive} label="Live refresh" title="Refresh every 2.5 s" />
-        {!live && (
-          <Button size="sm" onClick={() => void res.reload()} loading={res.loading}>
-            Refresh
-          </Button>
-        )}
-      </div>
-
       {res.data && <StaleNote error={res.error} updatedAt={res.updatedAt} />}
 
       <Card
         title="Audited calls"
         sub={
           res.data
-            ? `${fmtInt(res.data.length)} shown${res.data.length === LIMIT ? ` (most recent ${LIMIT})` : ""} · ${live ? "live" : `paused at ${fmtClock(res.updatedAt)}`}`
+            ? `${fmtInt(res.data.length)} shown${res.data.length === LIMIT ? ` (latest ${LIMIT})` : ""} · ${live ? "live" : `paused ${fmtClock(res.updatedAt)}`}`
             : undefined
+        }
+        actions={
+          <>
+            <Toggle checked={live} onChange={setLive} label="Live" title="Refresh every 2.5 s" />
+            {!live && (
+              <Button size="sm" onClick={() => void res.reload()} loading={res.loading}>
+                Refresh
+              </Button>
+            )}
+          </>
         }
         flush
       >
+        <div className="toolbar in-card">
+          <VerdictFilter value={action} onChange={setAction} />
+          <span className="grow" />
+          <SearchInput value={search} onChange={setSearch} placeholder="Call, agent or category" label="Search calls" width={240} />
+        </div>
         <RecentTable
           rows={res.data}
           loading={res.loading}
           error={res.data ? null : res.error}
           openCall={openCall}
-          maxHeight="calc(100vh - 260px)"
+          maxHeight="calc(100vh - 280px)"
           emptyHint={action || q ? "No call matches this filter." : undefined}
         />
       </Card>

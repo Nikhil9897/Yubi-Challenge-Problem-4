@@ -189,10 +189,51 @@ export const IconGlobe = (p: P) => (
   </Svg>
 );
 
-export function BrandMark() {
+export const IconSliders = (p: P) => (
+  <Svg {...p}>
+    <path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" />
+    <circle cx="5.5" cy="4.5" r="1.4" fill="var(--surface)" />
+    <circle cx="10.5" cy="8" r="1.4" fill="var(--surface)" />
+    <circle cx="6.5" cy="11.5" r="1.4" fill="var(--surface)" />
+  </Svg>
+);
+
+export const IconFingerprint = (p: P) => (
+  <Svg {...p}>
+    <path d="M5 12.5V8a3 3 0 0 1 6 0v1.5" />
+    <path d="M8 7v5.5M2.75 9.5V8a5.25 5.25 0 0 1 10.5 0v2.5" />
+    <path d="M10.75 11.5v2" />
+  </Svg>
+);
+
+export const IconCamera = (p: P) => (
+  <Svg {...p}>
+    <path d="M2.5 5.5a1 1 0 0 1 1-1h2l1-1.5h3l1 1.5h2a1 1 0 0 1 1 1v6.5a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z" />
+    <circle cx="8" cy="8.75" r="2.25" />
+  </Svg>
+);
+
+export const IconTrash = (p: P) => (
+  <Svg {...p}>
+    <path d="M3 4.5h10M6 4.5V3h4v1.5M5 4.5l.6 8.5h4.8L11 4.5" />
+  </Svg>
+);
+
+/** Custom Yubi Voice Guard emblem: split ink/navy shield with Y-crest voice pulse. */
+export function BrandMark({ size = 24 }: { size?: number }) {
   return (
-    <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false">
-      <path d="M2.5 9h3l1.6-4.6 3 9.2 1.6-4.6h3.8" stroke="#fffefb" strokeWidth="1.6" fill="none" strokeLinejoin="round" strokeLinecap="round" />
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+      <path
+        d="M12 1.8 20.2 4.7v6.1c0 5.1-3.4 9.5-8.2 11.4-4.8-1.9-8.2-6.3-8.2-11.4V4.7L12 1.8Z"
+        fill="#1a1a17"
+        stroke="rgba(255,254,251,0.34)"
+        strokeWidth="0.9"
+        strokeLinejoin="round"
+      />
+      <path d="M12 1.8 20.2 4.7v6.1c0 5.1-3.4 9.5-8.2 11.4V1.8Z" fill="#2b4f8c" fillOpacity="0.62" />
+      <rect x="6.8" y="7.4" width="2" height="4.6" rx="1" fill="#fffefb" />
+      <rect x="15.2" y="7.4" width="2" height="4.6" rx="1" fill="#fffefb" />
+      <path d="M7.8 11.4 12 14l4.2-2.6M12 6.4v10.8" stroke="#fffefb" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }

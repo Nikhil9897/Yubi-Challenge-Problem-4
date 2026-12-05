@@ -5,6 +5,7 @@ export interface RouteInfo {
   id: Route;
   label: string;
   title: string;
+  soft: string;
   description: string;
 }
 
@@ -12,24 +13,24 @@ export const NAV: { group: string; items: RouteInfo[] }[] = [
   {
     group: "Monitor",
     items: [
-      { id: "overview", label: "Overview", title: "Overview", description: "Live traffic and verdicts across every agent build." },
-      { id: "calls", label: "Calls", title: "Calls", description: "Every audited call, newest first. Open one for its full redacted trace." },
-      { id: "agents", label: "Agents", title: "Agents", description: "Per-build circuit breakers. An open breaker forces every call from that build to HALT." },
+      { id: "overview", label: "Overview", title: "Live traffic.", soft: "Audited in real time.", description: "Throughput, halts, and latency across every active build." },
+      { id: "calls", label: "Calls", title: "Audited calls.", soft: "Redacted transcripts only.", description: "Newest verdicts first. Open any row for its full trace." },
+      { id: "agents", label: "Agents", title: "Agent breakers.", soft: "Quarantine across builds.", description: "Open breakers force every call from that build to HALT." },
     ],
   },
   {
     group: "Investigate",
     items: [
-      { id: "live", label: "Live call", title: "Live call", description: "Stream a call turn by turn and watch the auditor decide after each turn." },
-      { id: "inspect", label: "Inspector", title: "Inspector", description: "Run one utterance through every detector. Nothing is written to the ledger." },
-      { id: "ledger", label: "Ledger", title: "Audit ledger", description: "Hash-chained, PII-free record of every verdict, with Merkle inclusion proofs." },
+      { id: "live", label: "Live call", title: "Live call.", soft: "Turn-by-turn enforcement.", description: "Stream turns and inspect verdicts as each utterance arrives." },
+      { id: "inspect", label: "Inspector", title: "Inspector.", soft: "Every detector in isolation.", description: "Test one utterance without writing to the ledger." },
+      { id: "ledger", label: "Ledger", title: "Audit ledger.", soft: "Hash-chained, PII-free proof.", description: "Tamper-evident verdict log with Merkle inclusion proofs." },
     ],
   },
   {
     group: "Configure",
     items: [
-      { id: "policy", label: "Policy", title: "Policy", description: "Rules, bands and thresholds from policies.yaml — validated, then hot reloaded." },
-      { id: "benchmark", label: "Benchmark", title: "Benchmark", description: "100k-call day replay and held-out adversarial results from the last run." },
+      { id: "policy", label: "Policy", title: "Policy rules.", soft: "Validated and hot reloaded.", description: "Declarative bands, thresholds, and flow rules from policies.yaml." },
+      { id: "benchmark", label: "Benchmark", title: "Benchmark.", soft: "100k-call replay & held-out eval.", description: "Latency, accuracy, and invariant gates from the latest run." },
     ],
   },
 ];

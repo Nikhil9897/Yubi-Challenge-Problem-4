@@ -1,3 +1,4 @@
+export { AnimatedNumber } from "./AnimatedNumber";
 export { BreakerStateTag, CheckBadge, Chip, NeutralBadge, SeverityTag, TierTag, VerdictBadge } from "./Badges";
 export { Button, LinkButton } from "./Button";
 export { Card } from "./Card";

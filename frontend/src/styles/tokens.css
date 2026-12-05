@@ -1,70 +1,65 @@
 /* ==========================================================================
-   Yubi Voice Guard — design tokens (DESIGN.md §34).
-   Every colour, space, type size, radius and duration used by the console
-   is declared here. Components reference roles, never raw hex.
+   Yubi Voice Guard — unified design tokens (warm paper, ink-black, navy).
+   Matches the landing page palette so the website and operator console
+   share one visual language. Zero violet; navy is the sole accent.
    ========================================================================== */
 
 :root {
   color-scheme: light;
 
-  /* ---- surfaces ---------------------------------------------------------- */
-  --bg: #f3f4f8;            /* cool canvas: console background               */
-  --surface: #ffffff;       /* cards, tables, drawer                         */
-  --surface-2: #f7f8fb;     /* raised / hover tint                           */
-  --surface-3: #eef0f5;     /* pressed, selected row, code wells             */
-  --sidebar: #ffffff;
+  /* ---- surfaces (warm paper from landing) -------------------------------- */
+  --bg: #f4f3ee;            /* warm off-white canvas                         */
+  --surface: #fffefb;       /* cards, tables, popovers, drawers              */
+  --surface-2: #f8f7f2;     /* subtle raised / hover surface                 */
+  --surface-3: #eeece5;     /* pressed, selected chip well, code wells       */
+  --sidebar: #f4f3ee;       /* slim rail matches canvas with hairline rule   */
 
   /* ---- ink --------------------------------------------------------------- */
-  --ink-1: #171a2b;         /* primary text            17.2:1 on surface     */
-  --ink-2: #484c5f;         /* secondary text           8.5:1                */
-  --ink-3: #62677b;         /* tertiary / labels        5.6:1 (5.1:1 on --bg) */
-  --ink-4: #a4a8b8;         /* disabled, decorative rules only               */
-  --on-ink: #ffffff;        /* text on a solid ink fill                      */
+  --ink-1: #1a1a17;         /* primary ink-black text & primary CTA fill     */
+  --ink-2: #4f4d47;         /* secondary body copy                           */
+  --ink-3: #6e6b63;         /* small mono labels, muted metadata (AA on bg)  */
+  --ink-4: #a6a298;         /* disabled states, decorative rules             */
+  --ink-soft: #85827a;      /* second tone in bold-then-gray headlines       */
+  --on-ink: #fffefb;        /* text on ink-black buttons & chips             */
 
-  /* ---- rules ------------------------------------------------------------- */
-  --rule: #e7e9f0;          /* 1 px hairlines                                */
-  --rule-strong: #d5d8e2;   /* input borders, table header underline         */
+  /* ---- hairline rules ---------------------------------------------------- */
+  --rule: #e2dfd6;          /* 1 px hairline borders                         */
+  --rule-strong: #cfcbbf;   /* input borders, subtle hover borders           */
 
-  /* ---- neutral accent: focus, links, selected nav (never a status) ------ */
-  --accent: #4f46e5;        /* indigo: 6.3:1 on surface, white on it 6.3:1  */
-  --accent-ink: #3f37c9;
-  --accent-tint: rgba(79, 70, 229, 0.08);
-  --focus-ring: 0 0 0 2px var(--surface), 0 0 0 4px rgba(79, 70, 229, 0.45);
+  /* ---- sole accent: navy (focus, active rail bar, links, live dot) ------- */
+  --accent: #2b4f8c;        /* landing navy: 7.5:1 on surface                */
+  --accent-ink: #223f70;
+  --accent-tint: rgba(43, 79, 140, 0.09);
+  --focus-ring: 0 0 0 2px var(--surface), 0 0 0 4px rgba(43, 79, 140, 0.48);
 
-  /* ---- errors (toasts, offline, failed requests) — not a verdict colour - */
+  /* ---- errors (toasts, offline, failed requests) ------------------------- */
   --error: #b42318;
   --error-tint: rgba(180, 35, 24, 0.08);
 
-  /* ---- verdict status: reserved, always paired with the word ------------ */
+  /* ---- verdict status: semantic only, always paired with the word -------- */
   --pass: #0aac23;
   --flag: #fbb315;
   --escalate: #f18a59;
   --halt: #dc3c3d;
-  /* text-safe inks of the same hues (AA on their tint)                      */
   --pass-ink: #0b6b1c;
   --flag-ink: #7a5300;
   --escalate-ink: #9a4114;
   --halt-ink: #a51f20;
-  /* ~10 % tints for badge and row backgrounds                               */
   --pass-tint: rgba(10, 172, 35, 0.1);
   --flag-tint: rgba(251, 179, 21, 0.14);
   --escalate-tint: rgba(241, 138, 89, 0.13);
   --halt-tint: rgba(220, 60, 61, 0.1);
 
-  /* ---- categorical chart palette ----------------------------------------
-     Validated with the dataviz palette checker on --surface (light):
-     lightness band, chroma floor, adjacent CVD ΔE ≥ 8, normal-vision ΔE ≥ 15,
-     contrast ≥ 3:1. Every slot is ≥ 16 ΔE(OKLab) from every status colour,
-     so a series can never be read as a verdict. Assign in order, never cycle. */
-  --s1: #257de0;
-  --s2: #7c4d8c;
-  --s3: #0e8fa8;
-  --s4: #6a4ce2;
-  --s5: #d06fb8;
-  --s6: #5a4fcf;
-  --s7: #3a8fb7;
-  --chart-grid: #eceef4;
-  --chart-axis: #d5d8e2;
+  /* ---- categorical chart palette (navy + cool slate/teal; zero violet) --- */
+  --s1: #2b4f8c;
+  --s2: #5b7ab0;
+  --s3: #1e6b7b;
+  --s4: #6c7c93;
+  --s5: #8a9ab0;
+  --s6: #395c99;
+  --s7: #223f70;
+  --chart-grid: #ebe8df;
+  --chart-axis: #cfcbbf;
 
   /* ---- spacing: 4 px base ------------------------------------------------ */
   --sp-1: 4px;
@@ -87,36 +82,35 @@
   --fs-16: 16px;
   --fs-20: 20px;
   --fs-24: 24px;
-  --fs-32: 32px;            /* landing figures                                 */
-  --fs-display: clamp(28px, 3.3vw, 44px); /* landing section headings      */
+  --fs-32: 32px;
+  --fs-display: clamp(28px, 3.3vw, 44px);
   --fw-regular: 400;
   --fw-medium: 500;
   --fw-semibold: 600;
   --lh-tight: 1.25;
   --lh-body: 1.5;
-  --tracking-label: 0.06em;
+  --tracking-label: 0.08em;
 
   /* ---- shape ------------------------------------------------------------- */
-  --radius: 8px;            /* controls                                      */
-  --radius-card: 14px;      /* cards, KPI tiles, menus                       */
+  --radius: 7px;            /* crisp controls                                */
+  --radius-card: 10px;      /* hairline cards, KPI tiles, popovers           */
   --hairline: 1px;
-  /* the only shadow: floating layers (drawer, toast, tooltip, popover)      */
-  --shadow-float: 0 8px 28px rgba(27, 27, 24, 0.12), 0 1px 3px rgba(27, 27, 24, 0.08);
+  --shadow-float: 0 8px 28px rgba(26, 26, 23, 0.11), 0 1px 3px rgba(26, 26, 23, 0.07);
 
   /* ---- motion ------------------------------------------------------------ */
   --dur-fast: 120ms;
-  --dur: 160ms;
-  --dur-slow: 180ms;
+  --dur: 170ms;
+  --dur-slow: 220ms;
   --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1); /* fast start, long settle  */
-  --dur-enter: 280ms;       /* page enter, drawer, nav indicator            */
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-enter: 300ms;
 
-  /* ---- layout ------------------------------------------------------------ */
-  --sidebar-w: 248px;
-  --rail-w: 76px;           /* collapsed sidebar: icons only                 */
-  --content-max: 1440px;
+  /* ---- layout (slim collapsible rail) ------------------------------------ */
+  --sidebar-w: 204px;
+  --rail-w: 62px;
+  --content-max: 1360px;
   --page-pad: 28px;
-  --gap: 18px;
+  --gap: 16px;
   --row-h: 36px;
   --row-h-dense: 32px;
   --control-h: 32px;

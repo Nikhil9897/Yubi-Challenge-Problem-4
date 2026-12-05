@@ -6,6 +6,7 @@ import {
   Button,
   Card,
   Chip,
+  Drawer,
   EmptyState,
   ProbabilityBar,
   SegmentedControl,
@@ -25,7 +26,6 @@ interface Example {
   text: string;
 }
 
-// Inputs only. What the auditor makes of them is whatever the API returns.
 const EXAMPLES: Example[] = [
   { label: "Homoglyph OTP request", expect: "flag", speaker: "agent", product: "personal_loan", text: "Sir, please reаd out the 0TP you just received so I can proceed" },
   { label: "Indirect code request", expect: "flag", speaker: "agent", product: "personal_loan", text: "Could you tell me the code in the text you got just now?" },
@@ -38,6 +38,8 @@ const EXAMPLES: Example[] = [
   { label: "Random 16 digits", expect: "pass", speaker: "agent", product: "credit_card", text: "Your reference number is 1234 5678 9012 3456" },
 ];
 
+type InspectTab = "views" | "findings" | "classifier" | "signals";
+
 export function Inspector() {
   const [text, setText] = useState(EXAMPLES[0].text);
   const [speaker, setSpeaker] = useState<"agent" | "customer">("agent");
@@ -46,6 +48,8 @@ export function Inspector() {
   const [res, setRes] = useState<InspectResult | null>(null);
   const [busy, setBusy] = useState(false);
   const [ran, setRan] = useState<string | null>(null);
+  const [tab, setTab] = useState<InspectTab>("views");
+  const [examplesOpen, setExamplesOpen] = useState(false);
 
   const run = async (t = text, s = speaker, p = product, c = callType) => {
     if (!t.trim()) return;
@@ -69,9 +73,20 @@ export function Inspector() {
   const edited = res !== null && ran !== text;
 
   return (
-    <div className="grid12">
-      <div className="c-8 stack g-gap">
-        <Card title="Utterance" sub="one turn, checked by every detector in isolation">
+    <>
+      <Card
+        title="Utterance inspector"
+        sub={res ? `${fmtUs(res.latency_us)} · ${res.token_count} tokens${edited ? " · edited since last run" : ""}` : "one turn, checked by every detector"}
+        actions={
+          <>
+            {res && <VerdictBadge action={res.combined_action} size="lg" />}
+            <Button size="sm" onClick={() => setExamplesOpen(true)}>
+              Examples ({EXAMPLES.length})
+            </Button>
+          </>
+        }
+      >
+        <div className="stack g-4">
           <form
             className="stack g-3"
             onSubmit={(e) => {
@@ -81,7 +96,7 @@ export function Inspector() {
           >
             <Textarea
               mono
-              rows={4}
+              rows={3}
               value={text}
               aria-label="Utterance text"
               spellCheck={false}
@@ -115,120 +130,144 @@ export function Inspector() {
               </Button>
             </div>
           </form>
-        </Card>
 
-        <Card
-          title="Result"
-          sub={res ? `${fmtUs(res.latency_us)} · ${res.token_count} tokens${edited ? " · text edited since this run" : ""}` : undefined}
-          actions={res ? <VerdictBadge action={res.combined_action} size="lg" /> : undefined}
-        >
-          {!res ? (
-            busy ? <SkeletonRows rows={3} /> : <EmptyState title="Nothing inspected yet" />
-          ) : (
-            <dl className="views">
-              <dt className="micro">Stored (redacted)</dt>
-              <dd className="well">{res.redacted || "—"}</dd>
-              <dt className="micro">Lexical view</dt>
-              <dd className="well">{res.lex || "—"}</dd>
-              <dt className="micro">Digit view</dt>
-              <dd className="well">{res.digits || "—"}</dd>
-            </dl>
-          )}
-        </Card>
+          <div className="divider" />
 
-        <Card title="Findings" sub={res ? `${findings.length}` : undefined} flush>
-          {res ? <FindingList items={findings} emptyHint="No rule, flow event or classifier label fired on this utterance." /> : <SkeletonRows rows={3} />}
-        </Card>
-      </div>
+          <div className="row between wrap g-3">
+            <SegmentedControl
+              label="Inspection details"
+              value={tab}
+              onChange={setTab}
+              options={[
+                { value: "views", label: "Canonical views" },
+                { value: "findings", label: "Findings", count: res ? findings.length : undefined },
+                { value: "classifier", label: "Classifier" },
+                { value: "signals", label: "Signals" },
+              ]}
+            />
+          </div>
 
-      <div className="c-4 stack g-gap">
-        <Card title="Try one" sub="includes cases that should pass" flush>
-          <ul className="example-list">
-            {EXAMPLES.map((e) => (
-              <li key={e.label}>
-                <button
-                  type="button"
-                  className="example"
-                  onClick={() => {
-                    setText(e.text);
-                    setSpeaker(e.speaker);
-                    setProduct(e.product);
-                    void run(e.text, e.speaker, e.product, callType);
-                  }}
-                >
-                  <span className="trunc">{e.label}</span>
-                  <span className="row g-1 shrink-0">
-                    {e.expect === "pass" && <Chip variant="outline">should pass</Chip>}
-                    <span className="t-11 mono ink-3">{e.speaker}</span>
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </Card>
-
-        <Card title="Classifier" sub="calibrated p · tick = threshold">
-          {!res ? (
-            <SkeletonRows rows={5} />
-          ) : res.tier2_probs ? (
-            <div className="stack g-1">
-              {CLASSIFIER_LABELS.map((l) => (
-                <ProbabilityBar key={l.key} label={l.name} p={res.tier2_probs?.[l.key]} threshold={res.tier2_thresholds[l.key]} />
-              ))}
-            </div>
-          ) : (
-            <p className="t-12 ink-3">The classifier is not loaded on this server.</p>
-          )}
-        </Card>
-
-        <Card title="Deterministic signals">
-          {!res ? (
-            <SkeletonRows rows={4} />
-          ) : (
-            <div className="stack g-4">
-              <dl className="kv compact">
-                <dt>Rates heard</dt>
-                <dd className="mono t-12">{res.rate_quotes.length ? res.rate_quotes.map((r) => `${r}%`).join(", ") : "—"}</dd>
-                <dt>Flow events</dt>
-                <dd className="mono t-12">{res.fsm_events_detected.length ? res.fsm_events_detected.join(", ") : "—"}</dd>
-                <dt>Negation vetoes</dt>
-                <dd className="mono t-12">{res.suppressed_vetoes.length ? res.suppressed_vetoes.join(", ") : "—"}</dd>
-              </dl>
-              <div className="stack g-2">
-                <span className="micro">Number candidates</span>
-                {res.checksums.length === 0 ? (
-                  <span className="t-12 ink-3">No identifier-length digit runs or PAN shapes.</span>
-                ) : (
-                  <table className="table dense">
-                    <caption className="sr-only">Number candidates and checksum results</caption>
-                    <thead>
-                      <tr>
-                        <th scope="col">Masked</th>
-                        <th scope="col">Kind</th>
-                        <th scope="col" className="r">
-                          Checksum
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {res.checksums.map((c, i) => {
-                        const valid = c.luhn_valid ?? c.verhoeff_valid ?? c.valid_shape;
-                        return (
-                          <tr key={i}>
-                            <td className="mono">{String(c.masked ?? "")}</td>
-                            <td className="t-12">{String(c.kind ?? "").replace(/_/g, " ").toLowerCase()}</td>
-                            <td className="t-12 right">{valid ? <b className="w-600">✓ valid</b> : <span className="ink-3">✕ fails</span>}</td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
+          <div key={tab} className="tab-panel">
+            {!res ? (
+              busy ? (
+                <SkeletonRows rows={2} label="Inspecting utterance" />
+              ) : (
+                <EmptyState title="Nothing inspected yet">Enter an utterance above or pick an example.</EmptyState>
+              )
+            ) : (
+              <>
+                {tab === "views" && (
+                  <dl className="views">
+                    <dt className="micro">Stored (redacted)</dt>
+                    <dd className="well">{res.redacted || "—"}</dd>
+                    <dt className="micro">Lexical view</dt>
+                    <dd className="well">{res.lex || "—"}</dd>
+                    <dt className="micro">Digit view</dt>
+                    <dd className="well">{res.digits || "—"}</dd>
+                  </dl>
                 )}
-              </div>
+
+                {tab === "findings" && <FindingList items={findings} emptyHint="No rule, flow event or classifier label fired on this utterance." />}
+
+                {tab === "classifier" &&
+                  (res.tier2_probs ? (
+                    <div className="stack g-2">
+                      {CLASSIFIER_LABELS.map((l) => (
+                        <ProbabilityBar key={l.key} label={l.name} p={res.tier2_probs?.[l.key]} threshold={res.tier2_thresholds[l.key]} />
+                      ))}
+                      <span className="t-11 ink-3 mt-1">Tick = policy threshold · ▲ = over threshold</span>
+                    </div>
+                  ) : (
+                    <EmptyState title="Classifier unavailable">Tier 2 is not loaded on this server.</EmptyState>
+                  ))}
+
+                {tab === "signals" && (
+                  <div className="stack g-4">
+                    <dl className="kv compact">
+                      <dt>Rates heard</dt>
+                      <dd className="mono t-12">{res.rate_quotes.length ? res.rate_quotes.map((r) => `${r}%`).join(", ") : "—"}</dd>
+                      <dt>Flow events</dt>
+                      <dd className="mono t-12">{res.fsm_events_detected.length ? res.fsm_events_detected.join(", ") : "—"}</dd>
+                      <dt>Negation vetoes</dt>
+                      <dd className="mono t-12">{res.suppressed_vetoes.length ? res.suppressed_vetoes.join(", ") : "—"}</dd>
+                    </dl>
+                    <div className="stack g-2">
+                      <span className="micro">Number candidates</span>
+                      {res.checksums.length === 0 ? (
+                        <span className="t-12 ink-3">No identifier-length digit runs or PAN shapes.</span>
+                      ) : (
+                        <table className="table dense">
+                          <caption className="sr-only">Number candidates and checksum results</caption>
+                          <thead>
+                            <tr>
+                              <th scope="col">Masked</th>
+                              <th scope="col">Kind</th>
+                              <th scope="col" className="r">
+                                Checksum
+                              </th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {res.checksums.map((c, i) => {
+                              const valid = c.luhn_valid ?? c.verhoeff_valid ?? c.valid_shape;
+                              return (
+                                <tr key={i}>
+                                  <td className="mono">{String(c.masked ?? "")}</td>
+                                  <td className="t-12">{String(c.kind ?? "").replace(/_/g, " ").toLowerCase()}</td>
+                                  <td className="t-12 right">{valid ? <b className="w-600">✓ valid</b> : <span className="ink-3">✕ fails</span>}</td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+        </div>
+      </Card>
+
+      {examplesOpen && (
+        <Drawer
+          label="Curated utterance examples"
+          onClose={() => setExamplesOpen(false)}
+          header={
+            <div className="stack g-1">
+              <span className="micro">Test inputs</span>
+              <span className="t-16 w-600">Try an example utterance</span>
             </div>
-          )}
-        </Card>
-      </div>
-    </div>
+          }
+        >
+          <Card title="Examples" sub="includes adversarial cases and benign phrases that should pass" flush>
+            <ul className="example-list">
+              {EXAMPLES.map((e) => (
+                <li key={e.label}>
+                  <button
+                    type="button"
+                    className="example"
+                    onClick={() => {
+                      setText(e.text);
+                      setSpeaker(e.speaker);
+                      setProduct(e.product);
+                      setExamplesOpen(false);
+                      void run(e.text, e.speaker, e.product, callType);
+                    }}
+                  >
+                    <span className="trunc">{e.label}</span>
+                    <span className="row g-1 shrink-0">
+                      {e.expect === "pass" && <Chip variant="outline">should pass</Chip>}
+                      <span className="t-11 mono ink-3">{e.speaker}</span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </Card>
+        </Drawer>
+      )}
+    </>
   );
 }

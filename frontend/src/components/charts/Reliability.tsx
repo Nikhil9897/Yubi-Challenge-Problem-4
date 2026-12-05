@@ -42,6 +42,7 @@ export function Reliability({ bins, height = 248 }: { bins: ReliabilityBin[]; he
           {bins.map((b, i) => (
             <circle
               key={b.bin}
+              className="dot-anim"
               cx={x(b.mean_confidence)}
               cy={y(b.accuracy)}
               r={4 + 8 * Math.sqrt(b.n / maxN)}
