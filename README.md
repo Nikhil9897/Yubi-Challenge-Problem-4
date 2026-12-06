@@ -26,7 +26,7 @@ It inspects every conversation—either **after the call in batch** or **turn by
 
 ## Quick Start
 
-### One-Command Verification (Docker / Linux / macOS)
+### One-Command Execution Routine (< 3 minutes)
 
 ```bash
 make run
@@ -40,22 +40,22 @@ make run
 
 Reports are written to [`reports/benchmark_report.md`](reports/benchmark_report.md) and [`reports/benchmark_report.json`](reports/benchmark_report.json), exiting non-zero if any invariant gate fails.
 
-- **Docker Desktop (8 vCPU, cached dependency layer):** `1 min 11 s` (cold build downloads ~40 MB of wheels)
+- **Docker Desktop (cached dependency layer):** `1 min 54 s` runtime (`~2 min 10 s` incl. app layer rebuild; cold build downloads ~40 MB of wheels)
 - **Local virtualenv fallback (`make run`):** `1 min 16 s` including venv creation
 
-### Running on Windows (PowerShell, Python 3.12)
+**Without `make` (Docker directly, single command):**
 
-If `make` or Docker is unavailable on Windows, use a Python `3.12` virtual environment directly:
+```bash
+docker build -t yubi-p4-auditor:latest . && docker run --rm yubi-p4-auditor:latest all
+```
+
+**On Windows PowerShell (without `make` or Docker, Python 3.12):**
 
 ```powershell
-# 1. Create venv and install pinned dependencies
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt -r requirements-dev.txt
+# Full verification pipeline in one command (~1 min 51 s)
+python -m venv .venv; .\.venv\Scripts\python.exe -m pip install -q -r requirements.txt -r requirements-dev.txt; .\.venv\Scripts\python.exe -m src.main all
 
-# 2. Run the full verification pipeline (154 tests + sample audit + 100k benchmark, ~2m 25s)
-.\.venv\Scripts\python.exe -m src.main all
-
-# 3. Start the API + React console at http://127.0.0.1:8000
+# Start the API + React console at http://127.0.0.1:8000
 .\.venv\Scripts\python.exe -m src.main serve
 ```
 
@@ -140,8 +140,8 @@ Measured across platforms on the deterministic 100,000-call day replay and 20,00
 
 | Metric | macOS (8 cores) | Docker `make run` (8 vCPU) | Windows 11 (8 workers) |
 |---|---:|---:|---:|
-| **100k-call replay throughput** | 6,555 calls/s | 4,158 calls/s | 2,585 calls/s |
-| **Per-call latency (p50 / p99)** | 0.77 ms / 2.8 ms | 0.85 ms / 11.7 ms | 2.76 ms / 5.54 ms |
+| **100k-call replay throughput** | 6,555 calls/s | 4,158 calls/s | 3,488 calls/s |
+| **Per-call latency (p50 / p99)** | 0.77 ms / 2.8 ms | 0.85 ms / 11.7 ms | 2.09 ms / 3.80 ms |
 | **Dropped audits · engine failures** | 0 · 0 | 0 · 0 | 0 · 0 |
 | **Clean-call false-flag rate** | 0 / 95,364 | 0 / 95,364 | 0 / 95,364 |
 | **Rogue agents quarantined (healthy)** | 16/16 (0/384) | 16/16 (0/384) | 16/16 (0/384) |
