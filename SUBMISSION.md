@@ -2,7 +2,7 @@
 **Candidate Name:** Nikhil Agrawal
 **Institution & Roll Identifier:** Vellore Institute of Technology, Bhopal | 23BAI11388
 **GitHub Repository Link:** https://github.com/Nikhil9897/Yubi-Challenge-Problem-4
-**Target Commit Hash:** 309a65cb8a16da513ddd99b98290111323b236fb
+**Target Commit Hash:** bc1b6c1c847c74732407f21365b6c4eb0254d5b0
 
 ## 1. Problem Definition
 Voice agents handle 100k financial calls/day (1.16 cps avg, 50+ cps peaks). Every call must be audited against hard rules: no PII leakage, OTP/PIN/CVV solicitation, guaranteed/out-of-band rate claims, coercive collections, disclosure → verification → consent ordering, and RBI calling hours. Auditing must resist paraphrase, obfuscation, and prompt injection, stay tamper-evident, and halt live calls.
@@ -43,7 +43,7 @@ Adversarial tests cover obfuscated/spoken PII, split-turn injection, ReDoS input
 
 ## 6. Empirical Benchmarks & Performance Metrics
 Environment: 8 workers, Python 3.12, seed 2026; baseline assumptions: 100k daily calls (1.16 avg / 50 peak cps), 3% healthy vs 40% rogue (1/25 agents) violation rates (`reports/benchmark_report.json`).
-- **100k-call replay:** 2,585 calls/s on Windows 11 (p50 2.76 ms, p99 5.54 ms, RSS 166.5 MB; 4.2k–6.6k calls/s on Linux/macOS); 0 dropped audits; **0 false flags on 95,364 clean calls**; quarantined 16/16 rogue agents and 0/384 healthy ones.
+- **100k-call replay:** 3,488 calls/s on Windows 11 (p50 2.09 ms, p99 3.80 ms, RSS 166.2 MB; 4.2k–6.6k calls/s on Linux/macOS); 0 dropped audits; **0 false flags on 95,364 clean calls**; quarantined 16/16 rogue agents and 0/384 healthy ones.
 - **Held-out phrasings, 50% obfuscated (20k calls):** macro-F1 0.976, precision 1.000; recall 1.00 on flow, PII, rates, injection, and 0.85–0.91 on solicitation, jailbreak, coercion, guarantees.
 - **Calibration & burst:** Tier-2 ECE 0.073; 5,000-call burst dropped 0.
 - **Reproducibility:** identical global Merkle root (`4c120cabe841f4b4…`) across macOS, Linux, and Windows.
